@@ -117,7 +117,7 @@ Always run `pre-commit run --all-files` before committing changes.
 
 ## Neovim Configuration
 
-Based on AstroNvim v6 with community plugins. Use `lazy.nvim` for plugin management.
+Based on AstroNvim v7 (Neovim 0.12+) with community plugins. Use `lazy.nvim` for plugin management.
 - Main config: `nvim/.config/nvim/init.lua`
 - Plugin specs: `nvim/.config/nvim/lua/community.lua`, `plugins/`
 - Bootstrap and lazy setup: `nvim/.config/nvim/lua/lazy_setup.lua`
