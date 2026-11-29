@@ -2,6 +2,50 @@
 
 All notable changes to this dotfiles repository will be documented in this file.
 
+## v0.44.0 (2026-11-29)
+
+### Feat
+
+- **macos**: show path in Finder title and enforce per-folder sort
+- **nvim**: replace dashboard header with fox ascii art
+- **personal**: removing arc and adding discord
+- **zsh**: track .zprofile with Homebrew shellenv
+- **scripts**: add Decision model GPU server setup script
+- **macos**: add Finder, Dock and appearance defaults script
+- **zsh**: changing the coloration of the git log output and adding author.
+- **brew**: adding codeburn.
+- **iterm2**: adopting settings for blending etc
+- **zsh**: add hunk diff viewer and hd abbreviation
+
+### Fix
+
+- **install**: preserve working completions when generation fails
+- **scripts**: modernize docker install and add set -e (#55)
+- **macos**: report incomplete Finder sort scans
+- **nvim**: update plugins and clean up config for Neovim 0.12
+- **brew**: declare scoped trust for third-party taps
+- **zsh**: guard platform-specific paths and fall back to builtin cd
+- **scripts**: run brew_compare with python3 and resolve repo root
+- **yazi**: use url matcher in filetype theme rules
+- **yazi**: use url matcher for glow previewer
+- **scripts**: harden docker_install.sh
+- **install**: expose ~/.local/bin after uv install on macOS
+- **install**: init git submodules before stowing
+- **install**: clone zsh-abbr with submodules and quote ZSH_CUSTOM
+- **install**: install neovim from release tarball on ubuntu
+- **install**: add missing arch packages and rename rofi-wayland
+- **iterm2**: keep bracketed paste enabled for TUI apps
+- quote gl abbreviation to prevent zsh glob error
+- **nvim**: handle unnamed ty buffers
+- **nvim**: update integrations for AstroNvim 6
+- **zsh**: hd shows all changes vs main including staged/unstaged
+
+### Refactor
+
+- **install**: share safe plugin checkout handling
+- **scripts**: run brew_compare via uv run --script
+- **nvim**: remove AstroNvim template leftovers from user.lua
+
 ## v0.43.0 (2026-07-05)
 
 ### Feat
