@@ -16,8 +16,8 @@ install_neovim() {
         if [[ "$version_line" =~ v([0-9]+)\.([0-9]+) ]]; then
             local major="${BASH_REMATCH[1]}"
             local minor="${BASH_REMATCH[2]}"
-            if ((major > 0 || minor >= 11)); then
-                echo "✅ Neovim >= 0.11 already installed ($version_line)"
+            if ((major > 0 || minor >= 12)); then
+                echo "✅ Neovim >= 0.12 already installed ($version_line)"
                 return 0
             fi
         fi
@@ -80,7 +80,7 @@ sudo apt install -y \
     python3 \
     python3-pip
 
-# Install Neovim (>= 0.11 required by AstroNvim v6)
+# Install Neovim (>= 0.12 required by AstroNvim v7)
 install_neovim
 
 # Install modern terminal tools available via apt
