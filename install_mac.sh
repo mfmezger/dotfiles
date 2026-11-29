@@ -96,49 +96,11 @@ ensure_repo "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" https://github.com/zsh
 
 # 7. Generate Static Completions (Pre-cached for faster shell startup)
 echo ">>> Generating shell completions <<<"
-COMPLETIONS_DIR="$HOME/.local/share/zsh/completions"
-mkdir -p "$COMPLETIONS_DIR"
-
-# Generate uv completions
-if command -v uv &> /dev/null; then
-    echo ">>> Generating uv/uvx completions <<<"
-    uv generate-shell-completion zsh > "$COMPLETIONS_DIR/_uv"
-    uvx --generate-shell-completion zsh > "$COMPLETIONS_DIR/_uvx"
-fi
-
-# Generate atuin init script
-if command -v atuin &> /dev/null; then
-    echo ">>> Generating atuin completions <<<"
-    atuin init zsh > "$COMPLETIONS_DIR/atuin-init.zsh"
-    echo ">>> Importing shell history into atuin <<<"
-    atuin import auto || {
-        echo ">>> Warning: Failed to import shell history into atuin."
-        echo ">>> Please check atuin logs or run 'atuin import auto' manually."
-    }
-fi
-
-# Generate GitHub CLI completions
-if command -v gh &> /dev/null; then
-    echo ">>> Generating gh completions <<<"
-    gh completion -s zsh > "$COMPLETIONS_DIR/_gh"
-fi
-
-# Generate Docker completions (full install only)
-if [[ ! $MINIMAL_INSTALL =~ ^[Yy]$ ]] && command -v docker &> /dev/null; then
-    echo ">>> Generating docker completions <<<"
-    docker completion zsh > "$COMPLETIONS_DIR/_docker"
-fi
-
-# Generate kubectl completions (full install only)
-if [[ ! $MINIMAL_INSTALL =~ ^[Yy]$ ]] && command -v kubectl &> /dev/null; then
-    echo ">>> Generating kubectl completions <<<"
-    kubectl completion zsh > "$COMPLETIONS_DIR/_kubectl"
-fi
-
-# Generate helm completions (full install only)
-if [[ ! $MINIMAL_INSTALL =~ ^[Yy]$ ]] && command -v helm &> /dev/null; then
-    echo ">>> Generating helm completions <<<"
-    helm completion zsh > "$COMPLETIONS_DIR/_helm"
+generate_base_completions
+import_atuin_history
+generate_completion _gh gh completion -s zsh
+if [[ ! $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
+    generate_container_completions
 fi
 
 # 8. Link Dotfiles

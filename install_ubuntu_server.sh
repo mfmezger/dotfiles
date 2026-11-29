@@ -212,24 +212,8 @@ ensure_repo "$HOME/.local/share/zsh-autosuggestions-abbreviations-strategy" \
 
 # Generate Shell Completions
 echo "📝 Generating shell completions..."
-COMPLETIONS_DIR="$HOME/.local/share/zsh/completions"
-mkdir -p "$COMPLETIONS_DIR"
-
-# Generate uv completions
-if command -v uv &> /dev/null; then
-    uv generate-shell-completion zsh > "$COMPLETIONS_DIR/_uv"
-    uvx --generate-shell-completion zsh > "$COMPLETIONS_DIR/_uvx"
-fi
-
-# Generate atuin init script
-if command -v atuin &> /dev/null; then
-    atuin init zsh > "$COMPLETIONS_DIR/atuin-init.zsh"
-    echo ">>> Importing shell history into atuin <<<"
-    atuin import auto || {
-        echo ">>> Warning: Failed to import shell history into atuin."
-        echo ">>> Please check atuin logs or run 'atuin import auto' manually."
-    }
-fi
+generate_base_completions
+import_atuin_history
 
 # Set zsh as default shell
 echo "🐚 Setting zsh as default shell..."
