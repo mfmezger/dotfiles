@@ -9,14 +9,14 @@ repos:
           ^(zsh/|nvim/|ghostty/|yazi/|zed/)
   # Shell script formatting
   - repo: https://github.com/scop/pre-commit-shfmt
-    rev: v3.14.1-1
+    rev: v3.15.0-1
     hooks:
       - id: shfmt
         files: \.sh$
         args: [--indent, '4', --space-redirects, --write]
   # Lua formatting (for Neovim config)
   - repo: https://github.com/JohnnyMorganz/StyLua
-    rev: v2.5.2
+    rev: v2.6.0
     hooks:
       - id: stylua
   # YAML linting and formatting
