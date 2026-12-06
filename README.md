@@ -21,6 +21,15 @@ The installer is interactive — it prompts for minimal vs. full install and per
 ./install_mac.sh
 ```
 
+**Optional: Touch ID for sudo** (macOS Sonoma or newer, with a fingerprint enrolled). From the repository root, run:
+
+```bash
+./scripts/enable_sudo_touch_id.sh
+sudo -k && sudo -v  # Clear cached credentials and test the prompt
+```
+
+Your password still works. The command creates `/etc/pam.d/sudo_local` without replacing existing settings. To undo, remove the `auth sufficient pam_tid.so` line with `sudoedit /etc/pam.d/sudo_local`.
+
 **Brewfile profiles:**
 
 | Profile | File | When to use |
