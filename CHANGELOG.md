@@ -2,6 +2,13 @@
 
 All notable changes to this dotfiles repository will be documented in this file.
 
+## v0.45.0 (2026-12-06)
+
+### Feat
+
+- **macos**: enable Touch ID for sudo on demand
+- **nvim**: upgrade to AstroNvim v7 and require Neovim 0.12
+
 ## v0.44.0 (2026-11-29)
 
 ### Feat
