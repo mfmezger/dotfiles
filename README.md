@@ -50,6 +50,21 @@ Your password still works. The command creates `/etc/pam.d/sudo_local` without r
 ./install_ubuntu_server.sh
 ```
 
+### Neovim shortcuts missing after a dotfiles update
+
+If Neovim starts but shortcuts such as `]b` stop working, check `:messages`
+for an AstroCore setup error. On Neovim 0.13, an older AstroNvim checkout can
+fail while setting `diffopt`, before registering the mappings. Pulling the
+tracked `lazy-lock.json` does not update already installed plugins.
+
+With the `nvim` config stowed, close Neovim and restore the pinned versions:
+
+```bash
+nvim --headless '+Lazy! restore' +qa
+```
+
+Reopen Neovim with two files and press `]b` to verify it switches buffers.
+
 ## Change Git Name and Email
 
 Create a `~/.gitconfig.local` file to set your user details without modifying the tracked config:
