@@ -56,6 +56,10 @@ import_atuin_history() {
     atuin import auto || echo "Warning: history import failed; retry with 'atuin import auto'." >&2
 }
 
+stow_home() {
+    stow --dir="$DOTFILES_DIR" --target="$HOME" "$@"
+}
+
 backup_if_exists() {
     local target="$HOME/$1"
     local timestamp

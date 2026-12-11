@@ -330,7 +330,7 @@ backup_if_exists ".config/gtk-4.0"
 backup_if_exists ".gtkrc-2.0"
 
 # Run stow
-stow zsh nvim yazi zellij git ghostty ekphos zed dunst hypr waybar rofi walker gtk
+stow_home zsh nvim yazi zellij git ghostty ekphos zed dunst hypr waybar rofi walker gtk
 
 # ==============================================================================
 # 15. Apply GTK Dark Theme Preference

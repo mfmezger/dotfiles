@@ -240,27 +240,27 @@ mkdir -p "$HOME/Documents/ekphos"
 
 # Run stow for available configs
 if [ -d "zsh" ]; then
-    stow zsh
+    stow_home zsh
     echo "✅ Zsh configuration linked"
 fi
 
 if [ -d "git" ]; then
-    stow git
+    stow_home git
     echo "✅ Git configuration linked"
 fi
 
 if [ -d "nvim" ]; then
-    stow nvim
+    stow_home nvim
     echo "✅ Neovim configuration linked"
 fi
 
 if [ -d "zellij" ]; then
-    stow zellij
+    stow_home zellij
     echo "✅ Zellij configuration linked"
 fi
 
 if [ -d "ekphos" ]; then
-    stow ekphos
+    stow_home ekphos
     echo "✅ Ekphos configuration linked"
 fi
 
