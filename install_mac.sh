@@ -119,7 +119,7 @@ backup_if_exists ".p10k.zsh"
 if [[ $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
     # Minimal install: link zsh essentials and zellij
     backup_if_exists ".config/zellij"
-    stow zsh zellij
+    stow_home zsh zellij
     echo ""
     echo ">>> Minimal installation successfully completed! <<<"
     echo ""
@@ -149,7 +149,7 @@ else
     mkdir -p "$HOME/Documents/ekphos"
     backup_if_exists ".config/zed"
 
-    stow zsh nvim yazi zellij git ghostty ekphos zed
+    stow_home zsh nvim yazi zellij git ghostty ekphos zed
 
     echo ""
     echo ">>> Full installation successfully completed! <<<"
