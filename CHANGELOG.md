@@ -2,6 +2,16 @@
 
 All notable changes to this dotfiles repository will be documented in this file.
 
+## v0.46.0 (2026-12-11)
+
+### Feat
+
+- **macos**: install Rex with the full terminal setup
+
+### Fix
+
+- **install**: link stow packages into the home directory
+
 ## v0.45.0 (2026-12-06)
 
 ### Feat
