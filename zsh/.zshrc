@@ -166,7 +166,7 @@ abbr --quiet --session kgp='kubectl get pods'
 # Platform-specific update aliases
 if [[ "$OSTYPE" == "darwin"* ]]; then
     # macOS update command
-    abbr --quiet --session update="brew update && brew upgrade && brew cu -f -a && tldr --update && omz update"
+    abbr --quiet --session update="brew update && brew upgrade -y && brew cu -f -a -y && tldr --update && omz update"
 elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
     # Arch Linux update command
     abbr --quiet --session update="paru -Syyu --noconfirm && tldr --update && omz update"
