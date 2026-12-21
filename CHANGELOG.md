@@ -2,6 +2,19 @@
 
 All notable changes to this dotfiles repository will be documented in this file.
 
+## v1.0.0 (2026-12-21)
+
+### Feat
+
+- **macos**: summarize setup and skip redundant installer actions
+- **macos**: show live Homebrew downloads with gold progress bars
+- **macos**: style the installer with the Mayu palette
+- **macos**: enable copy on selection in Rex
+
+### Fix
+
+- **zsh**: auto-confirm Homebrew upgrades in macOS update
+
 ## v0.46.0 (2026-12-11)
 
 ### Feat
