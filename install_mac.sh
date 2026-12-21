@@ -5,6 +5,7 @@ set -e # Exit immediately if a command exits with a non-zero status
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 source "$DOTFILES_DIR/scripts/installer_ui.sh"
+INSTALL_STARTED=$SECONDS
 ui_banner "$DOTFILES_DIR"
 
 source "$DOTFILES_DIR/scripts/common.sh"
@@ -38,9 +39,11 @@ read -p "${UI_GOLD}? ${UI_RESET}Do you want a minimal install (zsh essentials + 
 echo # move to a new line
 MINIMAL_INSTALL=$REPLY
 if [[ $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
+    INSTALL_MODE="Minimal"
     ui_info "Installing minimal brew packages (zsh essentials + zellij)"
     install_bundle "$DOTFILES_DIR/Brewfile.minimal"
 else
+    INSTALL_MODE="Full"
     ui_info "Installing full brew packages"
     install_bundle "$DOTFILES_DIR/Brewfile"
 
@@ -48,16 +51,17 @@ else
     read -p "${UI_GOLD}? ${UI_RESET}Do you want to install personal packages (Obsidian, WhatsApp, VLC, etc.)? ${UI_CYAN}(y/N)${UI_RESET} " -n 1 -r
     echo # (optional) move to a new line
     if [[ $REPLY =~ ^[Yy]$ ]]; then
+        INSTALL_MODE="Full + personal"
         ui_info "Installing Personal Brew packages"
         install_bundle "$DOTFILES_DIR/Brewfile.personal"
     else
-        ui_note "Skipping personal packages"
+        ui_info "Personal packages not selected"
     fi
 fi
 
 ui_step 3 "Python tools · uv"
-ui_info "Installing uv"
 if ! command -v uv &> /dev/null; then
+    ui_info "Installing uv"
     curl -LsSf https://astral.sh/uv/install.sh | sh
 else
     ui_ok "uv already installed"
@@ -68,8 +72,8 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ui_step 4 "Rust toolchain"
 if [[ ! $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
-    ui_info "Installing rustup"
     if ! command -v rustup &> /dev/null; then
+        ui_info "Installing rustup"
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
     else
         ui_ok "rustup already installed"
@@ -86,12 +90,12 @@ if [[ ! $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
         ui_ok "Rust toolchain already configured"
     fi
 else
-    ui_note "Skipping rustup for minimal install"
+    ui_skip "Rust toolchain (minimal install)"
 fi
 
 ui_step 5 "Oh My Zsh"
-ui_info "Installing Oh My Zsh"
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
+    ui_info "Installing Oh My Zsh"
     sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
 else
     ui_ok "Oh My Zsh already installed"
@@ -107,7 +111,7 @@ ensure_repo "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" https://github.com/zsh
 ui_step 7 "Shell completions"
 ui_info "Generating shell completions"
 generate_base_completions
-import_atuin_history
+import_atuin_history --if-empty
 generate_completion _gh gh completion -s zsh
 if [[ ! $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
     generate_container_completions
@@ -130,24 +134,7 @@ if [[ $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
     # Minimal install: link zsh essentials and zellij
     backup_if_exists ".config/zellij"
     stow_home zsh zellij
-    echo ""
-    ui_ok "Minimal dotfiles linked"
-    echo ""
-    echo "What was installed:"
-    echo "  - Zsh with Oh My Zsh + Powerlevel10k theme"
-    echo "  - Zellij terminal multiplexer with dotfile config"
-    echo "  - Essential plugins: zsh-autosuggestions, zsh-syntax-highlighting, zsh-abbr"
-    echo "  - Core tools: atuin, zoxide, eza, bat, yazi, stow"
-    echo "  - Development: go, gh, git-delta, uv, fastfetch"
-    echo "  - Rust toolchain via rustup was skipped"
-    echo "  - Nerd Font for Powerlevel10k icons"
-    echo ""
-    echo "What was NOT installed:"
-    echo "  - GUI applications (terminals, browsers, editors)"
-    echo "  - Docker/Kubernetes tools"
-    echo "  - System monitoring tools"
-    echo "  - Neovim, Yazi, Git, Ghostty, Zed configs (not stowed)"
-    echo ""
+    ui_ok "Linked Zsh and Zellij · minimal setup"
 else
     # Full install: link all dotfiles
     backup_if_exists ".gitconfig"
@@ -160,13 +147,7 @@ else
     backup_if_exists ".config/zed"
 
     stow_home zsh nvim yazi zellij git ghostty ekphos zed
-
-    echo ""
-    ui_ok "Full dotfiles linked"
-    echo ""
-    echo "What was also installed:"
-    echo "  - Rust toolchain via rustup"
-    echo ""
+    ui_ok "Linked shell, Git, editor and terminal configs"
 fi
 
 ui_step 9 "macOS settings"
@@ -186,36 +167,35 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
     ui_info "Configuring Rex: Copy selected text to the clipboard"
     defaults write com.superlogical.rex Workspace.terminalCopyOnSelect -bool true
 
-    # Finder, Dock, screenshots, appearance
-    "$DOTFILES_DIR/scripts/macos_defaults.sh"
+    # Share the warning summary with the defaults helper.
+    source "$DOTFILES_DIR/scripts/macos_defaults.sh" apply
+else
+    ui_skip "macOS settings (not running on macOS)"
 fi
 
 ui_step 10 "Default shell"
-ui_info "Setting zsh as default shell"
-ZSH_PATH="$(command -v zsh)"
-if [ "$SHELL" != "$ZSH_PATH" ]; then
+if [[ ${SHELL##*/} == zsh ]]; then
+    ui_ok "Already using zsh ($SHELL)"
+else
+    ZSH_PATH="$(command -v zsh)"
     if grep -qFx "$ZSH_PATH" /etc/shells; then
         chsh -s "$ZSH_PATH"
+        ui_ok "Default shell changed to $ZSH_PATH"
     else
-        ui_note "Warning: $ZSH_PATH is not listed in /etc/shells, so the default shell was not changed."
-        ui_note "To set it manually, run:"
+        ui_warn "$ZSH_PATH is not in /etc/shells; default shell unchanged."
+        ui_info "To set it manually, run:"
         echo "sudo sh -c 'echo \"$ZSH_PATH\" >> /etc/shells'"
         echo "chsh -s \"$ZSH_PATH\""
     fi
-else
-    ui_ok "zsh is already the default shell"
 fi
 
-ui_ok "Installation complete!"
-echo
-ui_note "Don't forget to set your git name and email!"
-echo "Create ~/.gitconfig.local:"
-echo ""
-echo 'cat <<EOF > ~/.gitconfig.local'
-echo '[user]'
-echo '    name = Your Name'
-echo '    email = your.email@example.com'
-echo 'EOF'
+ui_summary "$INSTALL_MODE" "$((SECONDS - INSTALL_STARTED))"
 
-echo ""
-ui_note "Please log out and log back in for any shell changes to take effect."
+# Check the global identity, not overrides in the dotfiles checkout.
+if [[ -z $(git config --global --includes --get user.name) ]]; then
+    ui_note 'Missing Git name. Set user.name in ~/.gitconfig.local.'
+fi
+if [[ -z $(git config --global --includes --get user.email) ]]; then
+    ui_note 'Missing Git email. Set user.email in ~/.gitconfig.local.'
+fi
+ui_info "Log out and back in for shell and appearance changes to take effect."
