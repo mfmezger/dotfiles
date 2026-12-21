@@ -173,6 +173,9 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
     echo ">>> Configuring iTerm2: Keep bracketed paste enabled <<<"
     defaults write com.googlecode.iterm2 NoSyncTurnOffBracketedPasteOnHostChange -bool false
 
+    echo ">>> Configuring Rex: Copy selected text to the clipboard <<<"
+    defaults write com.superlogical.rex Workspace.terminalCopyOnSelect -bool true
+
     # Finder, Dock, screenshots, appearance
     "$DOTFILES_DIR/scripts/macos_defaults.sh"
 fi
