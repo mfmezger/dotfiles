@@ -4,13 +4,14 @@ set -e # Exit immediately if a command exits with a non-zero status
 # Get the directory of this script
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo ">>> Starting Installation from $DOTFILES_DIR <<<"
+source "$DOTFILES_DIR/scripts/installer_ui.sh"
+ui_banner "$DOTFILES_DIR"
 
 source "$DOTFILES_DIR/scripts/common.sh"
 
-# 1. Install Homebrew
+ui_step 1 "Homebrew"
 if ! command -v brew &> /dev/null; then
-    echo ">>> Installing Homebrew <<<"
+    ui_info "Installing Homebrew"
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
     # Add Homebrew to PATH for this session
@@ -20,49 +21,49 @@ if ! command -v brew &> /dev/null; then
         eval "$(/usr/local/bin/brew shellenv)"
     fi
 else
-    echo ">>> Homebrew already installed <<<"
+    ui_ok "Homebrew already installed"
 fi
 
-# 2. Install Packages
-read -p ">>> Do you want a minimal install (zsh essentials + zellij)? (y/N) " -n 1 -r
+ui_step 2 "Brew packages"
+read -p "${UI_GOLD}? ${UI_RESET}Do you want a minimal install (zsh essentials + zellij)? ${UI_CYAN}(y/N)${UI_RESET} " -n 1 -r
 echo # move to a new line
 MINIMAL_INSTALL=$REPLY
 if [[ $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
-    echo ">>> Installing minimal brew packages (zsh essentials + zellij) <<<"
+    ui_info "Installing minimal brew packages (zsh essentials + zellij)"
     brew bundle --file="$DOTFILES_DIR/Brewfile.minimal"
 else
-    echo ">>> Installing full brew packages <<<"
+    ui_info "Installing full brew packages"
     brew bundle --file="$DOTFILES_DIR/Brewfile"
 
     # 2.1 Install Personal Packages (Optional - only for full install)
-    read -p ">>> Do you want to install personal packages (Obsidian, WhatsApp, VLC, etc.)? (y/N) " -n 1 -r
+    read -p "${UI_GOLD}? ${UI_RESET}Do you want to install personal packages (Obsidian, WhatsApp, VLC, etc.)? ${UI_CYAN}(y/N)${UI_RESET} " -n 1 -r
     echo # (optional) move to a new line
     if [[ $REPLY =~ ^[Yy]$ ]]; then
-        echo ">>> Installing Personal Brew packages <<<"
+        ui_info "Installing Personal Brew packages"
         brew bundle --file="$DOTFILES_DIR/Brewfile.personal"
     else
-        echo ">>> Skipping personal packages <<<"
+        ui_note "Skipping personal packages"
     fi
 fi
 
-# 3. Install Python tools (uv)
-echo ">>> Installing uv <<<"
+ui_step 3 "Python tools · uv"
+ui_info "Installing uv"
 if ! command -v uv &> /dev/null; then
     curl -LsSf https://astral.sh/uv/install.sh | sh
 else
-    echo ">>> uv already installed <<<"
+    ui_ok "uv already installed"
 fi
 
 # Ensure uv is in PATH for this session
 export PATH="$HOME/.local/bin:$PATH"
 
-# 4. Install Rust toolchain (full install only)
+ui_step 4 "Rust toolchain"
 if [[ ! $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
-    echo ">>> Installing rustup <<<"
+    ui_info "Installing rustup"
     if ! command -v rustup &> /dev/null; then
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
     else
-        echo ">>> rustup already installed <<<"
+        ui_ok "rustup already installed"
     fi
 
     if [ -f "$HOME/.cargo/env" ]; then
@@ -70,32 +71,32 @@ if [[ ! $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
     fi
 
     if ! cargo --version &> /dev/null; then
-        echo ">>> Configuring default Rust toolchain (stable) <<<"
+        ui_info "Configuring default Rust toolchain (stable)"
         rustup default stable
     else
-        echo ">>> Rust toolchain already configured <<<"
+        ui_ok "Rust toolchain already configured"
     fi
 else
-    echo ">>> Skipping rustup for minimal install <<<"
+    ui_note "Skipping rustup for minimal install"
 fi
 
-# 5. Install Oh My Zsh
-echo ">>> Installing Oh My Zsh <<<"
+ui_step 5 "Oh My Zsh"
+ui_info "Installing Oh My Zsh"
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
     sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
 else
-    echo ">>> Oh My Zsh already installed <<<"
+    ui_ok "Oh My Zsh already installed"
 fi
 
-# 6. Install Zsh Plugins & Themes
+ui_step 6 "Plugins & themes"
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 
 ensure_repo "$ZSH_CUSTOM/themes/powerlevel10k" https://github.com/romkatv/powerlevel10k.git --depth=1
 ensure_repo "$ZSH_CUSTOM/plugins/zsh-autosuggestions" https://github.com/zsh-users/zsh-autosuggestions
 ensure_repo "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" https://github.com/zsh-users/zsh-syntax-highlighting.git
 
-# 7. Generate Static Completions (Pre-cached for faster shell startup)
-echo ">>> Generating shell completions <<<"
+ui_step 7 "Shell completions"
+ui_info "Generating shell completions"
 generate_base_completions
 import_atuin_history
 generate_completion _gh gh completion -s zsh
@@ -103,11 +104,11 @@ if [[ ! $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
     generate_container_completions
 fi
 
-# 8. Link Dotfiles
-echo ">>> Updating git submodules <<<"
+ui_step 8 "Dotfiles"
+ui_info "Updating git submodules"
 git -C "$DOTFILES_DIR" submodule update --init --recursive
 
-echo ">>> Linking dotfiles <<<"
+ui_info "Linking dotfiles"
 cd "$DOTFILES_DIR"
 
 # Backup common conflict files
@@ -121,7 +122,7 @@ if [[ $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
     backup_if_exists ".config/zellij"
     stow_home zsh zellij
     echo ""
-    echo ">>> Minimal installation successfully completed! <<<"
+    ui_ok "Minimal dotfiles linked"
     echo ""
     echo "What was installed:"
     echo "  - Zsh with Oh My Zsh + Powerlevel10k theme"
@@ -152,16 +153,16 @@ else
     stow_home zsh nvim yazi zellij git ghostty ekphos zed
 
     echo ""
-    echo ">>> Full installation successfully completed! <<<"
+    ui_ok "Full dotfiles linked"
     echo ""
     echo "What was also installed:"
     echo "  - Rust toolchain via rustup"
     echo ""
 fi
 
-# 9. macOS Settings (applies to both minimal and full install)
+ui_step 9 "macOS settings"
 if [[ "$OSTYPE" == "darwin"* ]]; then
-    echo ">>> Configuring iTerm2: Load preferences from dotfiles <<<"
+    ui_info "Configuring iTerm2: Load preferences from dotfiles"
     defaults write com.googlecode.iterm2 PrefsCustomFolder -string "$DOTFILES_DIR/iterm2"
     defaults write com.googlecode.iterm2 LoadPrefsFromCustomFolder -bool true
 
@@ -170,33 +171,35 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
     # With bracketing off, TUI apps (pi, claude, vim) receive multi-line pastes
     # as raw newlines, so every line is submitted as a separate input.
     # NoSync* keys never sync to PrefsCustomFolder, so it must be set here.
-    echo ">>> Configuring iTerm2: Keep bracketed paste enabled <<<"
+    ui_info "Configuring iTerm2: Keep bracketed paste enabled"
     defaults write com.googlecode.iterm2 NoSyncTurnOffBracketedPasteOnHostChange -bool false
 
-    echo ">>> Configuring Rex: Copy selected text to the clipboard <<<"
+    ui_info "Configuring Rex: Copy selected text to the clipboard"
     defaults write com.superlogical.rex Workspace.terminalCopyOnSelect -bool true
 
     # Finder, Dock, screenshots, appearance
     "$DOTFILES_DIR/scripts/macos_defaults.sh"
 fi
 
-# 10. Set Default Shell
-echo ">>> Setting zsh as default shell <<<"
+ui_step 10 "Default shell"
+ui_info "Setting zsh as default shell"
 ZSH_PATH="$(command -v zsh)"
 if [ "$SHELL" != "$ZSH_PATH" ]; then
     if grep -qFx "$ZSH_PATH" /etc/shells; then
         chsh -s "$ZSH_PATH"
     else
-        echo ">>> Warning: $ZSH_PATH is not listed in /etc/shells, so the default shell was not changed. <<<"
-        echo ">>> To set it manually, run: <<<"
+        ui_note "Warning: $ZSH_PATH is not listed in /etc/shells, so the default shell was not changed."
+        ui_note "To set it manually, run:"
         echo "sudo sh -c 'echo \"$ZSH_PATH\" >> /etc/shells'"
         echo "chsh -s \"$ZSH_PATH\""
     fi
 else
-    echo ">>> zsh is already the default shell <<<"
+    ui_ok "zsh is already the default shell"
 fi
 
-echo ">>> Don't forget to set your git name and email! <<<"
+ui_ok "Installation complete!"
+echo
+ui_note "Don't forget to set your git name and email!"
 echo "Create ~/.gitconfig.local:"
 echo ""
 echo 'cat <<EOF > ~/.gitconfig.local'
@@ -206,4 +209,4 @@ echo '    email = your.email@example.com'
 echo 'EOF'
 
 echo ""
-echo ">>> Please log out and log back in for any shell changes to take effect. <<<"
+ui_note "Please log out and log back in for any shell changes to take effect."
