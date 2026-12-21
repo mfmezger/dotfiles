@@ -67,7 +67,14 @@ if command -v uv &> /dev/null; then
     if [[ "$MODE" == "--check" ]]; then
         uv run --quiet --script "$SCRIPT_DIR/finder_sort.py" --check || DRIFT=$((DRIFT + 1))
     else
-        uv run --quiet --script "$SCRIPT_DIR/finder_sort.py" --fix || true
+        if ! uv run --quiet --script "$SCRIPT_DIR/finder_sort.py" --fix; then
+            MESSAGE="Finder sort could not be fully verified. See details above; retry with scripts/macos_defaults.sh --check."
+            if declare -F ui_warn > /dev/null; then
+                ui_warn "$MESSAGE"
+            else
+                echo "Warning: $MESSAGE" >&2
+            fi
+        fi
     fi
 fi
 
@@ -77,4 +84,8 @@ if [[ "$MODE" == "--check" ]]; then
 fi
 
 killall Finder Dock SystemUIServer &> /dev/null || true
-echo ">>> macOS defaults applied (appearance changes may need a logout) <<<"
+if declare -F ui_ok > /dev/null; then
+    ui_ok "macOS defaults applied"
+else
+    echo ">>> macOS defaults applied (appearance changes may need a logout) <<<"
+fi

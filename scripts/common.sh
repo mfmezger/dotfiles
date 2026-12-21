@@ -1,6 +1,13 @@
 #!/bin/bash
 set -e
 
+# Plain output for installers without the macOS UI.
+if ! declare -F ui_ok > /dev/null; then
+    ui_ok() { echo ">>> $1 <<<"; }
+    ui_info() { echo ">>> $1 <<<"; }
+    ui_warn() { echo "Warning: $1" >&2; }
+fi
+
 # ensure_repo TARGET URL [clone options...]. Never update or replace an existing checkout.
 ensure_repo() {
     local target="$1" url="$2" origin
@@ -14,7 +21,7 @@ ensure_repo() {
     # Require this checkout's own .git (not an enclosing repo), origin and HEAD.
     if [[ -e "$target/.git" ]] && origin=$(git -C "$target" config --local --get remote.origin.url) &&
         [[ "${origin%.git}" == "${url%.git}" ]] && git -C "$target" rev-parse --verify --quiet 'HEAD^{commit}' > /dev/null; then
-        echo ">>> Keeping existing checkout: $target <<<"
+        ui_ok "Keeping existing checkout: $target"
         return 0
     fi
 
@@ -23,19 +30,21 @@ ensure_repo() {
 }
 
 # generate_completion FILENAME COMMAND [ARGS...]. Publish only successful output.
-generate_completion() (
+generate_completion() {
     local dir="$HOME/.local/share/zsh/completions" filename="$1" tmp
     shift
     command -v "$1" &> /dev/null || return 0
     if [[ -d "$dir/$filename" ]] || ! mkdir -p "$dir" || ! tmp=$(mktemp "$dir/.${filename}.XXXXXX"); then
-        echo "Warning: cannot prepare completion $dir/$filename" >&2
+        ui_warn "Cannot prepare completion $dir/$filename"
         return 0
     fi
-    trap 'rm -f "$tmp"' EXIT
-    if ! "$@" > "$tmp" || ! mv -f "$tmp" "$dir/$filename"; then
-        echo "Warning: could not refresh $dir/$filename; leaving it unchanged" >&2
+    if ! (
+        trap 'rm -f "$tmp"' EXIT
+        "$@" > "$tmp" && mv -f "$tmp" "$dir/$filename"
+    ); then
+        ui_warn "Could not refresh $dir/$filename; leaving it unchanged"
     fi
-)
+}
 
 # Shared by all installers, including minimal Ubuntu Server.
 generate_base_completions() {
@@ -52,8 +61,19 @@ generate_container_completions() {
 
 import_atuin_history() {
     command -v atuin &> /dev/null || return 0
-    echo ">>> Importing shell history into atuin <<<"
-    atuin import auto || echo "Warning: history import failed; retry with 'atuin import auto'." >&2
+    if [[ ${1:-} == --if-empty ]]; then
+        local LAST
+        if ! LAST=$(atuin history last --format '{time}'); then
+            ui_warn "Cannot check Atuin history; skipping import. Retry with 'atuin import auto'."
+            return 0
+        fi
+        if [[ -n $LAST ]]; then
+            ui_ok "Atuin history already populated"
+            return 0
+        fi
+    fi
+    ui_info "Importing shell history into Atuin"
+    atuin import auto || ui_warn "History import failed; retry with 'atuin import auto'."
 }
 
 stow_home() {
@@ -76,7 +96,7 @@ backup_if_exists() {
             counter=$((counter + 1))
         done
 
-        echo "Backing up existing $target to $backup_path"
+        ui_info "Backing up existing $target to $backup_path"
         mv "$target" "$backup_path"
     fi
 }

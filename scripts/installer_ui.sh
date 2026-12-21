@@ -61,7 +61,14 @@ ui_banner() {
     printf '  %s◆%s  %s%s%s\n' "$UI_CYAN" "$UI_RESET" "$UI_MUTED" "$1" "$UI_RESET"
 }
 
+UI_WARNINGS=()
+UI_STEP=0
+UI_SKIPPED=0
+UI_WARN_STEPS=0
+UI_LAST_WARN=-1
+
 ui_step() {
+    UI_STEP=$1
     if [[ -z $UI_RESET ]]; then
         printf '\n[%02d/10] %s\n' "$1" "$2"
         return
@@ -70,14 +77,42 @@ ui_step() {
     local BAR='----------' DONE LEFT
     DONE=${BAR:0:$1}
     LEFT=${BAR:$1}
-    printf '\n%s %02d/10 %s%s %s %s  %s%s%s%s%s\n' \
+    printf '\n%s %02d/10 %s%s %s %s  %s%s%s%s\n' \
         "$UI_BADGE" "$1" "$UI_RESET" "$UI_TITLE" "$2" "$UI_RESET" \
-        "$UI_CYAN" "${DONE//-/▰}" "$UI_MUTED" "${LEFT//-/▱}" "$UI_RESET"
+        "$UI_GOLD" "${DONE//-/▰}" "${LEFT//-/▱}" "$UI_RESET"
 }
 
 ui_info() { printf '  %s↳%s %s\n' "$UI_CYAN" "$UI_RESET" "$1"; }
 ui_ok() { printf '  %s✓%s %s\n' "$UI_GREEN" "$UI_RESET" "$1"; }
 ui_note() { printf '  %s! %s%s\n' "$UI_GOLD" "$1" "$UI_RESET"; }
+
+ui_skip() {
+    UI_SKIPPED=$((UI_SKIPPED + 1))
+    ui_info "Skipped: $1"
+}
+
+ui_warn() {
+    UI_WARNINGS+=("$1")
+    if [[ $UI_LAST_WARN != "$UI_STEP" ]]; then
+        UI_WARN_STEPS=$((UI_WARN_STEPS + 1))
+        UI_LAST_WARN=$UI_STEP
+    fi
+    ui_note "$1" >&2
+}
+
+ui_summary() {
+    local MODE="$1" ELAPSED="$2" WARNING LABEL=warnings
+    if [[ ${#UI_WARNINGS[@]} -eq 1 ]]; then LABEL=warning; fi
+    printf '\n%s MAYU %s%s Installation complete %s\n' "$UI_BADGE" "$UI_RESET" "$UI_TITLE" "$UI_RESET"
+    printf '  %s◆ %s%s  ·  %s%02d:%02d%s\n' "$UI_CYAN" "$MODE" "$UI_RESET" \
+        "$UI_GOLD" "$((ELAPSED / 60))" "$((ELAPSED % 60))" "$UI_RESET"
+    printf '  %s✓ %d OK%s  ·  %s%d skipped%s  ·  %s%d %s%s\n' \
+        "$UI_GREEN" "$((UI_STEP - UI_SKIPPED - UI_WARN_STEPS))" "$UI_RESET" \
+        "$UI_MUTED" "$UI_SKIPPED" "$UI_RESET" "$UI_GOLD" "${#UI_WARNINGS[@]}" "$LABEL" "$UI_RESET"
+    for WARNING in "${UI_WARNINGS[@]}"; do
+        ui_note "$WARNING"
+    done
+}
 
 # Run this file directly to preview the theme without installing anything.
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
@@ -85,9 +120,10 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
     ui_step 1 Homebrew
     ui_ok 'Homebrew already installed'
     ui_step 4 'Rust toolchain'
-    ui_note 'Skipping rustup for minimal install'
+    ui_skip 'Rust (minimal install)'
     ui_step 9 'macOS settings'
     ui_info 'Configuring Rex: Copy selected text to the clipboard'
     ui_step 10 'Default shell'
-    ui_ok 'Preview complete — nothing was installed.'
+    ui_ok 'zsh is already the default shell'
+    ui_summary 'Minimal · preview only' 15
 fi

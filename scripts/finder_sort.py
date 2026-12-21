@@ -46,6 +46,16 @@ end run
 """
 
 
+def scan_error(path, exc):
+    display = f"~/{path.relative_to(HOME)}" if path.is_relative_to(HOME) else str(path)
+    detail = exc.strerror or str(exc)
+    if isinstance(exc, PermissionError):
+        detail += "; check terminal access in Privacy & Security > Files and Folders"
+    elif path.is_relative_to(CLOUD_STORAGE):
+        detail += "; check cloud sync and local availability"
+    return f"{display}: {detail}"
+
+
 def is_directory(path, errors, *, follow_symlinks=True):
     try:
         return stat.S_ISDIR(path.stat(follow_symlinks=follow_symlinks).st_mode)
@@ -53,7 +63,7 @@ def is_directory(path, errors, *, follow_symlinks=True):
         # Finder can retain records for deleted folders.
         return False
     except OSError as exc:
-        errors.append(f"{path}: {exc}")
+        errors.append(scan_error(path, exc))
         return False
 
 
@@ -66,7 +76,7 @@ def ds_store_files(errors):
                 entries = list(folder.iterdir())
             except OSError as exc:
                 if not (folder == CLOUD_STORAGE and isinstance(exc, FileNotFoundError)):
-                    errors.append(f"{folder}: {exc}")
+                    errors.append(scan_error(folder, exc))
                 continue
             for entry in entries:
                 if entry.name == ".DS_Store":
@@ -143,8 +153,8 @@ def main():
 
     if errors:
         for error in errors:
-            print(f"WARNING {error}", file=sys.stderr)
-        print(f"Finder sort scan incomplete ({len(errors)} errors); detected drift: {drift}", file=sys.stderr)
+            print(f"  ! Finder: {error}", file=sys.stderr)
+        print(f"  Finder scan incomplete: {len(errors)} errors, {drift} known sort mismatches", file=sys.stderr)
         return 2
 
     print(f"Finder sort drift: {drift}")
