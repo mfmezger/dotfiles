@@ -24,23 +24,32 @@ else
     ui_ok "Homebrew already installed"
 fi
 
+# Keep native Homebrew output in logs, plain terminals and on hosts without Python.
+install_bundle() {
+    if [[ -n $UI_RESET && -x /usr/bin/python3 ]] && /usr/bin/python3 -I -c 'import pty' 2> /dev/null; then
+        /usr/bin/python3 -I "$DOTFILES_DIR/scripts/brew_dashboard.py" --file="$1"
+    else
+        brew bundle --verbose --file="$1"
+    fi
+}
+
 ui_step 2 "Brew packages"
 read -p "${UI_GOLD}? ${UI_RESET}Do you want a minimal install (zsh essentials + zellij)? ${UI_CYAN}(y/N)${UI_RESET} " -n 1 -r
 echo # move to a new line
 MINIMAL_INSTALL=$REPLY
 if [[ $MINIMAL_INSTALL =~ ^[Yy]$ ]]; then
     ui_info "Installing minimal brew packages (zsh essentials + zellij)"
-    brew bundle --file="$DOTFILES_DIR/Brewfile.minimal"
+    install_bundle "$DOTFILES_DIR/Brewfile.minimal"
 else
     ui_info "Installing full brew packages"
-    brew bundle --file="$DOTFILES_DIR/Brewfile"
+    install_bundle "$DOTFILES_DIR/Brewfile"
 
     # 2.1 Install Personal Packages (Optional - only for full install)
     read -p "${UI_GOLD}? ${UI_RESET}Do you want to install personal packages (Obsidian, WhatsApp, VLC, etc.)? ${UI_CYAN}(y/N)${UI_RESET} " -n 1 -r
     echo # (optional) move to a new line
     if [[ $REPLY =~ ^[Yy]$ ]]; then
         ui_info "Installing Personal Brew packages"
-        brew bundle --file="$DOTFILES_DIR/Brewfile.personal"
+        install_bundle "$DOTFILES_DIR/Brewfile.personal"
     else
         ui_note "Skipping personal packages"
     fi
