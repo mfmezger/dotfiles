@@ -1,0 +1,59 @@
+# zsh-abbr user abbreviations, loaded by zsh/.zshrc through ABBR_USER_ABBREVIATIONS_FILE.
+# Platform-specific abbreviations stay in .zshrc.
+# `abbr add` and `abbr erase` rewrite this file: sorted, without comments.
+
+# BASIC STUFF
+abbr e="exit"
+abbr v="nvim"
+abbr c="clear"
+abbr g="git"
+abbr d="docker"
+abbr dc="docker compose"
+abbr k="kubectl"
+abbr md="ekphos"
+
+# PYTHON VIRTUAL ENV
+abbr av=". .venv/bin/activate"
+abbr us="uv sync"
+
+# GITHUB & GIT
+abbr init="pre-commit install && cz init"
+abbr ga="git add -A"
+abbr gs="git status"
+abbr gd="git diff"
+abbr gl='git log -10 --pretty=format:"%C(yellow)%h%Creset %C(cyan)%an%Creset %C(dim)%s%Creset"'
+
+abbr gg="git add -A && git commit -m"
+abbr gcm="git commit -m"
+abbr gp="git push"
+abbr gpl="git pull"
+abbr gcb="git checkout -b"
+abbr gc="git checkout"
+abbr hd="hunk diff main"
+abbr pcr="pre-commit run --all-files"
+abbr pcu="pre-commit autoupdate"
+abbr pt="uv run coverage run -m pytest -o log_cli=true -vvv tests && uv run coverage report && uv run coverage html"
+
+# FANCY NEW TOOLS
+abbr ff="fastfetch"
+abbr ls="eza -1 -a --icons --group-directories-first"
+abbr l="eza -lah --icons --group-directories-first"
+abbr ll="eza -lah --icons --group-directories-first"
+abbr lt="eza --tree --level 2"
+abbr tree="eza --tree"
+abbr lg="eza -lah --git --icons --group-directories-first"
+abbr cat="bat"
+
+# AI TOOLS
+abbr oc="opencode"
+
+# docker
+abbr dcb="docker compose build"
+abbr dcu="docker compose up"
+abbr dcub="docker compose up --build"
+abbr dd="docker compose up --build -d"
+abbr dl="docker compose logs -f -t"
+
+# kubernetes
+abbr tt="tilt down; tilt up"
+abbr kgp='kubectl get pods'

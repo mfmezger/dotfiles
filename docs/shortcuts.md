@@ -1,6 +1,6 @@
 # Shortcuts and Shell Workflow
 
-Most command shortcuts in this repo are defined in [`zsh/.zshrc`](../zsh/.zshrc) using `zsh-abbr`.
+Most command shortcuts in this repo are defined in [`zsh-abbr/user-abbreviations`](../zsh-abbr/user-abbreviations) using `zsh-abbr`. Platform-specific ones are in [`zsh/.zshrc`](../zsh/.zshrc).
 
 ## How abbreviations work
 
@@ -13,6 +13,7 @@ Example:
 
 For the source of truth, see:
 
+- [`zsh-abbr/user-abbreviations`](../zsh-abbr/user-abbreviations)
 - [`zsh/.zshrc`](../zsh/.zshrc)
 - [`zellij/.config/zellij/config.kdl`](../zellij/.config/zellij/config.kdl)
 
@@ -21,7 +22,7 @@ For the source of truth, see:
 | Shortcut | Expands To |
 | -------- | ---------- |
 | `e` | `exit` |
-| `v` | `$EDITOR` |
+| `v` | `nvim` |
 | `c` | `clear` |
 | `g` | `git` |
 | `d` | `docker` |

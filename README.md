@@ -105,6 +105,7 @@ earlier in `.zshrc` because it is sourced last.
 ~/dotfiles/
 ├── .github/                 # GitHub Actions workflows
 ├── zsh/                     # Zsh configuration (.zshrc, .zprofile, .p10k.zsh)
+├── zsh-abbr/                # Shell abbreviations (read in place, not stowed)
 ├── nvim/                    # Neovim configuration
 ├── ghostty/                 # Ghostty terminal config
 ├── zellij/                  # Zellij configuration
