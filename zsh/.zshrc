@@ -77,6 +77,11 @@ setopt HIST_IGNORE_DUPS   # Don't save duplicate lines
 setopt SHARE_HISTORY      # Share history between sessions
 
 # User configuration
+# Abbreviations live in one file: zsh-abbr loads it in a single pass, while each
+# `abbr --session` call here costs about 13 ms. Must be set before zsh-abbr loads.
+if [[ -r "$HOME/dotfiles/zsh-abbr/user-abbreviations" ]]; then
+    ABBR_USER_ABBREVIATIONS_FILE="$HOME/dotfiles/zsh-abbr/user-abbreviations"
+fi
 if [[ "$OSTYPE" == "darwin"* ]]; then
     [[ -r "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-abbr/zsh-abbr.zsh" ]] && source "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-abbr/zsh-abbr.zsh"
     [[ -r "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions-abbreviations-strategy/zsh-autosuggestions-abbreviations-strategy.zsh" ]] && source "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions-abbreviations-strategy/zsh-autosuggestions-abbreviations-strategy.zsh"
@@ -105,63 +110,6 @@ fi
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
 source "$HOME/dotfiles/zsh/zellij_title.zsh"
-
-# BASIC STUFF (session-only for faster shell startup)
-abbr --quiet --session e="exit"
-abbr --quiet --session v="$EDITOR"
-abbr --quiet --session c="clear"
-abbr --quiet --session g="git"
-abbr --quiet --session d="docker"
-abbr --quiet --session dc="docker compose"
-abbr --quiet --session k="kubectl"
-abbr --quiet --session md="ekphos"
-
-# PYTHON VIRTUAL ENV
-abbr --quiet --session av=". .venv/bin/activate"
-abbr --quiet --session us="uv sync"
-
-# GITHUB & GIT
-abbr --quiet --session init="pre-commit install && cz init"
-abbr --quiet --session ga="git add -A"
-abbr --quiet --session gs="git status"
-abbr --quiet --session gd="git diff"
-abbr --quiet --session gl='git log -10 --pretty=format:"%C(yellow)%h%Creset %C(cyan)%an%Creset %C(dim)%s%Creset"'
-
-
-abbr --quiet --session gg="git add -A && git commit -m"
-abbr --quiet --session gcm="git commit -m"
-abbr --quiet --session gp="git push"
-abbr --quiet --session gpl="git pull"
-abbr --quiet --session gcb="git checkout -b"
-abbr --quiet --session gc="git checkout"
-abbr --quiet --session hd="hunk diff main"
-abbr --quiet --session pcr="pre-commit run --all-files"
-abbr --quiet --session pcu="pre-commit autoupdate"
-abbr --quiet --session pt="uv run coverage run -m pytest -o log_cli=true -vvv tests && uv run coverage report && uv run coverage html"
-
-# FANCY NEW TOOLS
-abbr --quiet --session ff="fastfetch"
-abbr --quiet --session ls="eza -1 -a --icons --group-directories-first"
-abbr --quiet --session l="eza -lah --icons --group-directories-first"
-abbr --quiet --session ll="eza -lah --icons --group-directories-first"
-abbr --quiet --session lt="eza --tree --level 2"
-abbr --quiet --session tree="eza --tree"
-abbr --quiet --session lg="eza -lah --git --icons --group-directories-first"
-abbr --quiet --session cat="bat"
-
-# AI TOOLS
-abbr --quiet --session oc="opencode"
-
-# docker
-abbr --quiet --session dcb="docker compose build"
-abbr --quiet --session dcu="docker compose up"
-abbr --quiet --session dcub="docker compose up --build"
-abbr --quiet --session dd="docker compose up --build -d"
-abbr --quiet --session dl="docker compose logs -f -t"
-
-# kubernetes
-abbr --quiet --session tt="tilt down; tilt up"
-abbr --quiet --session kgp='kubectl get pods'
 
 # Platform-specific update aliases
 if [[ "$OSTYPE" == "darwin"* ]]; then

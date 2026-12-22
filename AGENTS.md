@@ -77,6 +77,7 @@ pcu           # Update pre-commit hooks
 
 Place configs in appropriate directories:
 - `zsh/` - Shell configuration (.zshrc, .zprofile, .p10k.zsh)
+- `zsh-abbr/` - Abbreviations, read in place by `.zshrc` (not a Stow package)
 - `nvim/.config/nvim/` - Neovim configuration
 - `git/.gitconfig` - Git configuration
 - `ghostty/.config/ghostty/` - Ghostty terminal config
@@ -106,8 +107,8 @@ This repository uses `.editorconfig` for consistency. Editors should use it auto
 ## Common Patterns
 
 ### Abbreviations (zsh-abbr)
-Abbreviations are defined in `.zshrc` for quick command expansion:
-- `v` → `$EDITOR` (nvim)
+Abbreviations are defined in `zsh-abbr/user-abbreviations` (platform-specific ones in `.zshrc`) for quick command expansion:
+- `v` → `nvim`
 - `e` → `exit`
 - `g` → `git`
 - `pt` → Run pytest with coverage
