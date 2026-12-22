@@ -2,6 +2,20 @@
 
 All notable changes to this dotfiles repository will be documented in this file.
 
+## v1.1.0 (2026-12-22)
+
+### Feat
+
+- **zsh**: prefer prek and fall back to pre-commit
+
+### Fix
+
+- **ubuntu**: install delta for the linked git config
+
+### Perf
+
+- **zsh**: load abbreviations from a zsh-abbr user file
+
 ## v1.0.0 (2026-12-21)
 
 ### Feat
