@@ -179,6 +179,17 @@ if ! command -v zellij &> /dev/null; then
     fi
 fi
 
+# Install delta (git/.gitconfig uses it as pager; git log and git diff fail without it)
+echo "📝 Installing delta..."
+if ! command -v delta &> /dev/null; then
+    if sudo apt install -y git-delta 2> /dev/null; then
+        echo "✅ delta installed via apt"
+    else
+        echo "🦀 git-delta not available via apt, building via cargo..."
+        cargo install --locked git-delta
+    fi
+fi
+
 # Install commitizen via uv
 echo "📝 Installing commitizen..."
 uv tool install commitizen
