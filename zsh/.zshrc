@@ -169,6 +169,15 @@ function yy() {
     rm -f -- "$tmp"
 }
 
+# Git hooks: prefer prek, fall back to pre-commit (same config file and arguments)
+function prek() {
+    if (( ! $+commands[prek] && $+commands[pre-commit] )); then
+        command pre-commit "$@"
+    else
+        command prek "$@"
+    fi
+}
+
 # Git Worktree in tmp directory
 # Unalias gwt if it exists (conflicts with oh-my-zsh git plugin)
 unalias gwt 2>/dev/null

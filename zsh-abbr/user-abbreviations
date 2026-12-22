@@ -17,7 +17,7 @@ abbr av=". .venv/bin/activate"
 abbr us="uv sync"
 
 # GITHUB & GIT
-abbr init="pre-commit install && cz init"
+abbr init="prek install && cz init"
 abbr ga="git add -A"
 abbr gs="git status"
 abbr gd="git diff"
@@ -30,8 +30,8 @@ abbr gpl="git pull"
 abbr gcb="git checkout -b"
 abbr gc="git checkout"
 abbr hd="hunk diff main"
-abbr pcr="pre-commit run --all-files"
-abbr pcu="pre-commit autoupdate"
+abbr pcr="prek run --all-files"
+abbr pcu="prek autoupdate"
 abbr pt="uv run coverage run -m pytest -o log_cli=true -vvv tests && uv run coverage report && uv run coverage html"
 
 # FANCY NEW TOOLS
