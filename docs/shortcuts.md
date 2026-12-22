@@ -44,7 +44,7 @@ For the source of truth, see:
 
 | Shortcut | Expands To |
 | -------- | ---------- |
-| `init` | `pre-commit install && cz init` |
+| `init` | `prek install && cz init` |
 | `ga` | `git add -A` |
 | `gs` | `git status` |
 | `gd` | `git diff` |
@@ -55,8 +55,10 @@ For the source of truth, see:
 | `gpl` | `git pull` |
 | `gc` | `git checkout` |
 | `gcb` | `git checkout -b` |
-| `pcr` | `pre-commit run --all-files` |
-| `pcu` | `pre-commit autoupdate` |
+| `pcr` | `prek run --all-files` |
+| `pcu` | `prek autoupdate` |
+
+`prek` falls back to `pre-commit` on machines where only `pre-commit` is installed.
 
 ### Git Worktrees
 
