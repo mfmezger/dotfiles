@@ -36,7 +36,7 @@ stow -n <package>
 
 Use commitizen for conventional commits:
 ```bash
-init          # Initialize pre-commit and commitizen
+init          # Install Git hooks and initialize commitizen
 cz commit     # Create a commit with conventional format
 cz bump       # Bump version based on commits
 pcr           # Run pre-commit hooks on all files
@@ -114,7 +114,7 @@ Abbreviations are defined in `zsh-abbr/user-abbreviations` (platform-specific on
 - `pt` → Run pytest with coverage
 
 ### Pre-commit Hooks
-Always run `pre-commit run --all-files` before committing changes.
+Always run `prek run --all-files` before committing changes. Without `prek`, use `pre-commit run --all-files`.
 
 ## Neovim Configuration
 
